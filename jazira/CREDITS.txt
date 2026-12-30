@@ -2,9 +2,9 @@ CREDITS AND LICENSES
 
 The island, its story, rules, icons and building pieces were made for this game.
 
-== Shark model: Babylon.js Assets, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) ==
+== Shark model and sand ground texture: Babylon.js Assets, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) ==
 https://github.com/BabylonJS/Assets
-Material replaced and textures compressed.
+Changes: shark material replaced and textures compressed; sand texture recoloured, blended and resized.
 
 == Hand model: WebXR Input Profiles ==
 https://github.com/immersive-web/webxr-input-profiles
@@ -57,7 +57,7 @@ SOFTWARE.
 
 == Barramundi fish: Khronos glTF Sample Assets, CC0 ==
 
-== Rock scans and ground, bark, plank and fabric textures: Poly Haven and ambientCG, CC0 ==
+== Rock scans and ground, bark, plank and fabric textures: Poly Haven (https://polyhaven.com) and ambientCG (https://ambientcg.com), CC0, two of them through the Terrain3D demo ==
 
 == Recorded sounds: game-sound-effects collection, CC0 ==
 
