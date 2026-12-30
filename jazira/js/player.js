@@ -88,6 +88,7 @@ const KF={ // a: tool axis, f: finger direction, p: position
  flare:[[0,[-.05,1,.08],[-.12,.04,-1],[.20,-.19,-.46]],[.2,[-.05,1,.5],[-.12,.5,-1],[.20,-.12,-.42]],[1,[-.05,1,.08],[-.12,.04,-1],[.20,-.19,-.46]]]};
 const va=v3(),vf=v3(),vp=v3(),wb=v3();
 function samp(k,t){const K=KF[k];let i=0;while(i<K.length-2&&t>K[i+1][0])i++;const [t0,a0,f0,p0]=K[i],[t1,a1,f1,p1]=K[i+1];let u=clamp((t-t0)/(t1-t0));u=u*u*(3-2*u);va.set(...a0).lerp(wb.set(...a1),u);vf.set(...f0).lerp(wb.set(...f1),u);vp.set(...p0).lerp(wb.set(...p1),u)}
+export function resetHands(){if(cur&&tools[cur])tools[cur].visible=false;cur=null;lift=0;P.tlift=0;P.sw=-1;P.torch=null;RH.visible=LH.visible=false}
 export function swing(k,dur){P.sw=0;P.swK=k;P.swD=dur}
 export function hands(dt){const want=P.dead||P.frozen||P.resting?null:P.tool&&kindOf(P.tool)?P.tool:null;if(want!==cur){lift=damp(lift,0,16,dt);if(lift<.06||!cur){if(cur&&tools[cur])tools[cur].visible=false;cur=want;if(cur)toolOf(cur).visible=true}}else lift=damp(lift,cur?1:0,10,dt);
  if(P.sw>=0){P.sw+=dt/P.swD;if(P.sw>=1)P.sw=-1}const kd=kindOf(cur),k=kd||'bare';RH.visible=(!!cur&&lift>.02||P.sw>=0)&&!P.hideHands;const t=P.sw>=0?P.sw:0;samp(k,t);const bx=Math.sin(P.bob)*.010*clamp(P.moving/3),by=-Math.abs(Math.cos(P.bob))*.012*clamp(P.moving/3)+Math.sin(G.t*1.3)*.003;const l=k==='bare'?1:lift;

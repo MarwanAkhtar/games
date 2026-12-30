@@ -1,7 +1,7 @@
 // Rules of the island: inventory, survival, breaking and building, smelting, weather, night, quests, endings, saving.
 import {THREE,G,TAU,clamp,lerp,damp,ss,rng,v3,emit,on} from './core.js';
 import {ITEMS,CRAFT,SMELT,COOK,STAGES,NODES,LEVELS,PAGES,QUESTS,PLACES,HOUR} from './data.js';
-import {P,IN,boxes,discs,push,swing,torchTip,waterAt,trunks} from './player.js';
+import {P,IN,boxes,discs,push,swing,resetHands,torchTip,waterAt,trunks} from './player.js';
 import * as B from './build.js';
 import {VOX,PIECES,KIND,PICK,CRATES,DROPS,DIGS,aim,drop,cover,local} from './build.js';
 import {ORES} from './mine.js';
@@ -194,7 +194,7 @@ export function start(lvl,data=null){ // new game, or carry on from a save
  for(const c of CRATES)if(c.o)G.scene.remove(c.o);CRATES.length=0;for(let i=boxes.length-1;i>=0;i--)if(!boxes[i].fixed)boxes.splice(i,1);if(S)for(const [n,i] of S.killed)PLANTS[n]?.revive(i);for(const r of ORES)if(r.disc)r.disc.on=true;B.clearWorld();if(DIGS.length){undig(DIGS);DIGS.length=0}
  S=fresh(lvl);if(data){const {pos,vox,pcs,digs,wx,stumps,...s}=data;Object.assign(S,s);P.pos.set(pos[0],pos[1]+.1,pos[2]);P.yaw=pos[3];for(const [x,z,d] of digs||[]){B.digAt(x,z,d,.95,false);DIGS.push([x,z,d])}for(const v of vox)B.putVox(...v);for(const p of pcs)B.place({...p});for(const [n,i] of S.killed){PLANTS[n]?.kill(i);const r=ORES.find(r=>r.S.name===n&&r.i===i);if(r?.disc)r.disc.on=false}for(const [n,i] of stumps||[]){const p=PLANTS[n].pos;B.stump(PLANTS[n],i,p[i*4],solid(p[i*4],p[i*4+2]),p[i*4+2],1)}Object.assign(G.weather,wx||{});for(const v of vox)void v;for(const b of [...VOX.values()])B.clearGrass(b.x+.5,b.z+.5,.8)}
  else{Object.assign(G.weather,WX,{flash:0});G.u.uWet.value=0;G.u.uSwell.value=1;P.pos.set(POI.start[0],solid(POI.start[0],POI.start[2])+.05,POI.start[2]-4);P.yaw=.25}
- D=LEVELS[S.lvl]||LEVELS.hard;P.pitch=-.05;P.vel.set(0,0,0);P.vy=0;P.fallV=0;P.dead=false;P.resting=null;P.frozen=false;P.air=1;P.stam=1;P.torch=null;G.cam.rotation.z=0;G.hour=S.hour;G.day=S.day;pt=S.day===1?70:40;hurtFx=0;flare=null;if(C.panther){C.panther.st='away';C.panther.o.visible=false;C.panther.dead=false}
+ D=LEVELS[S.lvl]||LEVELS.hard;P.pitch=-.05;P.vel.set(0,0,0);P.vy=0;P.fallV=0;P.dead=false;P.resting=null;P.frozen=false;P.air=1;P.stam=1;resetHands();G.cam.rotation.z=0;G.hour=S.hour;G.day=S.day;pt=S.day===1?70:40;hurtFx=0;flare=null;if(C.panther){C.panther.st='away';C.panther.o.visible=false;C.panther.dead=false}
  LOOT.wreck.forEach((l,i)=>{const [x,z]=[[-4.5,64],[-8.5,60.5],[-19,63.5],[1.5,67.5]][i];addCrate('wreck'+i,x,z,l)});LOOT.camp.forEach((l,i)=>addCrate('camp'+i,POI.oldcamp[0]+[-2.4,3.2][i],POI.oldcamp[2]+[1.6,-1.8][i],l));for(const k of ['lookout','cove','north','islet'])addCrate(k,POI[k][0]+(k==='islet'?0:1.6),POI[k][2]+(k==='islet'?0:1.2),LOOT[k][0]);
  addPage('wreck',-7.2,63.2);addPage('pond',POI.pond[0]+11.6,POI.pond[2]+6.4);addPage('oldcamp',POI.oldcamp[0]+1.1,POI.oldcamp[2]+2.3);addPage('lookout',POI.lookout[0],POI.lookout[2]);addPage('cove',POI.cove[0],POI.cove[2]);addPage('north',POI.north[0],POI.north[2]);
  if(S.day>1&&!data)newDay();FL.dirty=true;G.farDirty=true;emit('inv');emit('stats');emit('start',!!data);if(!data)save()}
