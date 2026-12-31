@@ -1,6 +1,6 @@
 // Walking, running and looking: turns captured motion clips into a body that moves freely.
-import { POSE, V, Q, sample, blend, blendUpper, normalize, getQ } from './rig.js?v=b5eb79ff';
-import { clips } from './moves.js?v=b5eb79ff';
+import { POSE, V, Q, sample, blend, blendUpper, normalize, getQ } from './rig.js?v=e93b1e39';
+import { clips } from './moves.js?v=e93b1e39';
 
 const TAU=Math.PI*2;
 const clamp=(x,a,b)=>x<a?a:x>b?b:x, sm=x=>{x=clamp(x,0,1);return x*x*(3-2*x)}; export { clamp, sm };

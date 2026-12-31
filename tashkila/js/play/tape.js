@@ -1,7 +1,7 @@
 // Remembers the last seconds of the match, sixty frames a second. The picture is drawn from this tape a blink
 // after it happened, so bodies can start a kick before the ball leaves, and any moment can be shown again.
-import { angd } from '../sim/util.js?v=b5eb79ff';
-import { stride } from '../gait.js?v=b5eb79ff';
+import { angd } from '../sim/util.js?v=e93b1e39';
+import { stride } from '../gait.js?v=e93b1e39';
 
 export const NA = 25, AF = 6, FR = 7 + NA * AF; // 22 players, referee, two assistants. actor: x z yaw v rel phase. ball: x y z q
 export class Tape {

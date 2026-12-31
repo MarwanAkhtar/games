@@ -1,7 +1,7 @@
 // Shirts, shorts and socks are painted on the graphics card from a neutral cloth template and a short description of the kit.
 import * as THREE from 'three';
-import { texture, ANISO } from './people.js?v=b5eb79ff';
-import { drawCrest } from './crest.js?v=b5eb79ff';
+import { texture, ANISO } from './people.js?v=e93b1e39';
+import { drawCrest } from './crest.js?v=e93b1e39';
 
 export const PATTERNS={plain:'سادة',stripes:'مقلم',pin:'خيوط',hoops:'عرضي',half:'نصفين',sash:'وشاح',geo:'معينات',chest:'صدر',fade:'تدرج',centre:'خط بالنص',check:'مربعات',wave:'موج',chev:'سبعة',sleeve:'أكمام'};
 const PID=Object.keys(PATTERNS);
@@ -41,7 +41,7 @@ void main(){ vec4 b0=texture2D(tB,v); vec3 mA=texture2D(tA,v).rgb; vec2 mM=textu
   vec2 d=(q-vec2(36.,51.))/vec2(28.,17.); if(d.x>0.&&d.x<1.&&d.y>0.&&d.y<1.){ vec4 k=texture2D(tD,d); o=mix(o,k.rgb/max(k.a,.001)*(.93*b0.r*1.35),k.a); }
   gl_FragColor=vec4(toLin(o),al); }`;
 let quad,cam,mat,scene; const cache=new Map();
-function init(){ scene=new THREE.Scene(); cam=new THREE.Camera(); mat=new THREE.ShaderMaterial({vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:FS,depthTest:false,depthWrite:false,toneMapped:false,uniforms:{tB:{value:texture('kit_base.webp',false)},tA:{value:texture('kit_maskA.webp',false)},tM:{value:texture('kit_maskB.webp',false)},tD:{value:null},uP:{value:new THREE.Vector3()},uS:{value:new THREE.Vector3()},uT:{value:new THREE.Vector3()},uSh:{value:new THREE.Vector3()},uSo:{value:new THREE.Vector3()},uSl:{value:new THREE.Vector3()},uGl:{value:new THREE.Vector3()},uPat:{value:0},uGk:{value:0},uRag:{value:1},uPx:{value:1/1024}}}); mat.onBeforeCompile=()=>{}; /* its uT is a colour, not the shared clock */ quad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),mat); quad.frustumCulled=false; scene.add(quad); }
+function init(){ scene=new THREE.Scene(); cam=new THREE.Camera(); mat=new THREE.ShaderMaterial({vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:FS,depthTest:false,depthWrite:false,toneMapped:false,uniforms:{tB:{value:texture('kit_base.webp',false)},tA:{value:texture('kit_maskA.webp',false)},tM:{value:texture('kit_maskB.webp',false)},tD:{value:null},uP:{value:new THREE.Vector3()},uS:{value:new THREE.Vector3()},uT:{value:new THREE.Vector3()},uSh:{value:new THREE.Vector3()},uSo:{value:new THREE.Vector3()},uSl:{value:new THREE.Vector3()},uGl:{value:new THREE.Vector3()},uPat:{value:0},uGk:{value:0},uRag:{value:1},uPx:{value:1/1024}}}); quad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),mat); quad.frustumCulled=false; scene.add(quad); }
 export const preloadKit=()=>{ texture('kit_base.webp',false); texture('kit_maskA.webp',false); texture('kit_maskB.webp',false); };
 const hex=h=>{h=h.replace('#','');return[0,2,4].map(i=>parseInt(h.slice(i,i+2),16)/255)};
 export const lum=h=>{const c=hex(h).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return c[0]*.2126+c[1]*.7152+c[2]*.0722};

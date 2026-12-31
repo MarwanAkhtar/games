@@ -1,8 +1,8 @@
 // The tactics board: eleven players on real grass, swapping by tap or drag, shapes, sliders and ready-made plans. Used in the club and in the middle of a match.
-import { FORMS, fit, BASE } from '../sim/forms.js?v=b5eb79ff';
-import { STYLES, PS } from '../club/data.js?v=b5eb79ff';
-import { portrait } from '../portrait.js?v=b5eb79ff';
-import { esc, toast } from './kit.js?v=b5eb79ff';
+import { FORMS, fit, BASE } from '../sim/forms.js?v=e93b1e39';
+import { STYLES, PS } from '../club/data.js?v=e93b1e39';
+import { portrait } from '../portrait.js?v=e93b1e39';
+import { esc, toast } from './kit.js?v=e93b1e39';
 
 export const SL = [['ment', 'الأسلوب', 'دفاعي', 'هجومي'], ['press', 'الضغط', 'ننتظرهم', 'نضغط عالي'], ['line', 'خط الدفاع', 'متأخر', 'متقدم'], ['width', 'العرض', 'من العمق', 'من الأطراف'], ['tempo', 'الإيقاع', 'هادي', 'سريع ومباشر']];
 const ORDER = ['433', '4231', '442', '4141', '352', '532', '343'];

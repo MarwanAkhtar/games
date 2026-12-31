@@ -1,7 +1,7 @@
 // The career: your club, two divisions, money, market, training and the save on this device.
-import { CLUBS, DIFF, STYLES, SPONSORS, club, makePlayer, makeSquad, number, value, wage, rate, KEYS, bestXI, strength, quick, fixtures, ready, setUid, getUid, styleOf, ATT, eff } from './data.js?v=b5eb79ff';
-import { FORMS, BASE, DEFTAC } from '../sim/forms.js?v=b5eb79ff';
-import { rng, clamp } from '../sim/util.js?v=b5eb79ff';
+import { CLUBS, DIFF, STYLES, SPONSORS, club, makePlayer, makeSquad, number, value, wage, rate, KEYS, bestXI, strength, quick, fixtures, ready, setUid, getUid, styleOf, ATT, eff } from './data.js?v=e93b1e39';
+import { FORMS, BASE, DEFTAC } from '../sim/forms.js?v=e93b1e39';
+import { rng, clamp } from '../sim/util.js?v=e93b1e39';
 
 const KEY = 'tashkila.v1'; let store = null; try { localStorage.setItem(KEY + '.t', '1'); store = localStorage; } catch (e) { }
 export const TRAIN = {

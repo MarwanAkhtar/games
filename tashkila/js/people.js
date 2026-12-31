@@ -1,15 +1,13 @@
 // Realistic humans (Microsoft Rocketbox, MIT) drawn as skinned meshes with a custom, cheap skeleton.
 import * as THREE from 'three';
-import { GU, hook } from './gfx.js?v=b5eb79ff';
-import { NB, PAR, OFF, REST, B, initRig, fingers } from './rig.js?v=b5eb79ff';
+import { NB, PAR, OFF, REST, B, initRig, fingers } from './rig.js?v=e93b1e39';
 
 const pend=[]; export const texturesReady=()=>Promise.all(pend);
-export function preload(){ for(const k of['kit_base','kit_maskA','kit_maskB','body_n','body_m','grass_n','ball_n'])texture(k+'.webp',false); texture('grass.webp'); texture('ball.webp'); return Promise.all([texturesReady(),fans.promise]); }
+export function preload(){ for(const k of['kit_base','kit_maskA','kit_maskB','body_n','grass_n','ball_n'])texture(k+'.webp',false); texture('grass.webp'); texture('ball.webp'); return Promise.all([texturesReady(),fans.promise]); }
 export const fans={img:null}; fans.promise=new Promise(r=>{const i=new Image();i.onload=i.onerror=()=>{fans.img=i;r()};i.src='assets/fans.webp'});
-const A='assets/'; let man; const geo={}, tex={}, rdy={}, src={}; const S=1/15000; /* positions are stored as whole numbers */ const TL=new THREE.TextureLoader();
+const A='assets/'; let man; const geo={}, tex={}, src={}; const S=1/15000; /* positions are stored as whole numbers */ const TL=new THREE.TextureLoader();
 export let ANISO=4; export const setAniso=v=>ANISO=v;
-export function texture(url,srgb=true){ if(tex[url])return tex[url]; let done; pend.push(rdy[url]=new Promise(r=>done=r)); const t=TL.load(A+url,done,undefined,done); t.flipY=false; t.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace; t.anisotropy=ANISO; t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping; return tex[url]=t; }
-export const textureReady=url=>rdy[url]||Promise.resolve();
+export function texture(url,srgb=true){ if(tex[url])return tex[url]; let done; pend.push(new Promise(r=>done=r)); const t=TL.load(A+url,done,undefined,done); t.flipY=false; t.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace; t.anisotropy=ANISO; t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping; return tex[url]=t; }
 const unpack=s=>{const t=atob(s),b=new Uint8Array(t.length);for(let i=0;i<t.length;i++)b[i]=t.charCodeAt(i);return b.buffer};
 export async function loadPeople(){
   const [m,b]=await Promise.all([fetch(A+'people.json').then(r=>r.json()),fetch(A+'body.json').then(r=>r.json())]);
@@ -47,10 +45,6 @@ function fingerPose(name){
 class RigSkeleton extends THREE.Skeleton{
   constructor(){ const b=[]; for(let i=0;i<NB+30;i++)b.push(new THREE.Bone()); super(b,b.map(()=>new THREE.Matrix4())); this.dirty=true; }
   update(){ if(this.dirty&&this.boneTexture){this.boneTexture.needsUpdate=true;this.dirty=false} }
-  // last frame's pose, so the camera knows how fast every limb moved
-  history(){ if(this.prevT)return this.prevT; const t=this.boneTexture; this.prev=new Float32Array(this.boneMatrices.length); this.prev.set(this.boneMatrices); this.prevT=new THREE.DataTexture(this.prev,t.image.width,t.image.height,THREE.RGBAFormat,THREE.FloatType); this.prevT.needsUpdate=true; return this.prevT; }
-  keep(){ if(!this.prevT)return; this.prev.set(this.boneMatrices); this.prevT.needsUpdate=true; }
-  update(){ if(this.dirty&&this.boneTexture){this.boneTexture.needsUpdate=true;this.dirty=false} }
 }
 const wq=new Float32Array((NB+30)*4), wx=new Float32Array((NB+30)*3);
 export const joints=wx;
@@ -80,55 +74,37 @@ export function nameAtlas(list,color,edge){ // list: [{num,name}]
   const t=new THREE.CanvasTexture(c); t.flipY=false; t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=ANISO; return t;
 }
 const BLANK=(()=>{const d=new THREE.DataTexture(new Uint8Array([0,0,0,0]),1,1);d.needsUpdate=true;return d})();
-const WETSKIN='const float wetHard=0.;roughnessFactor=mix(roughnessFactor,roughnessFactor*mix(.68,.42,max(gSkin,wetHard)),uWet*uRainK);diffuseColor.rgb*=mix(1.,mix(.62,.90,gSkin),uWet*uRainK);';
 function bodyMaterial(kit,layout,u){
-  const m=new THREE.MeshStandardMaterial({map:kit,normalMap:texture(layout===2?'body2_n.webp':'body_n.webp',false),roughness:.78,metalness:0,side:THREE.DoubleSide}); m.shadowSide=THREE.FrontSide; m.normalScale.set(1.35,1.35); m.defines.SKINL=''; m.defines.GAO='';
-  const orm={value:texture(layout===2?'body2_m.webp':'body_m.webp',false)};
-  return hook(m,'body',s=>{ Object.assign(s.uniforms,u,{uOrm:orm,uRainK:GU.uRain});
-    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform vec3 uSkin,uBoot;uniform sampler2D uNum,uOrm;uniform float uCell,uRainK;float isSkin=0.,isBoot=0.,kNear=0.;vec3 orm;')
-     .replace('#include <map_fragment>',`vec4 sd=texture2D(map,vMapUv); float am=sd.a; isSkin=smoothstep(.32,.4,am)*(1.-smoothstep(.62,.72,am)); isBoot=1.-smoothstep(.22,.3,am); orm=texture2D(uOrm,vMapUv).rgb;
+  const m=new THREE.MeshStandardMaterial({map:kit,normalMap:texture(layout===2?'body2_n.webp':'body_n.webp',false),roughness:.78,metalness:0,side:THREE.DoubleSide}); m.shadowSide=THREE.FrontSide; m.normalScale.set(1.0,1.0);
+  m.onBeforeCompile=s=>{ Object.assign(s.uniforms,u);
+    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform vec3 uSkin,uBoot;uniform sampler2D uNum;uniform float uCell;')
+     .replace('#include <map_fragment>',`vec4 sd=texture2D(map,vMapUv); float am=sd.a; float isSkin=smoothstep(.32,.4,am)*(1.-smoothstep(.62,.72,am)); float isBoot=1.-smoothstep(.22,.3,am);
       vec3 dc=sd.rgb*mix(vec3(1.),uSkin,isSkin)*mix(vec3(1.),uBoot,isBoot);
       if(uCell>=0.){ vec2 q=vec2((.62-vMapUv.x)/.24,(.425-vMapUv.y)/.24); vec2 cell=vec2(mod(uCell,4.),floor(uCell/4.));
         if(q.x>.01&&q.x<.99&&q.y>.01&&q.y<.99){ vec4 nc=texture2D(uNum,(cell+q)*.25); dc=mix(dc,nc.rgb,nc.a);} 
         vec2 r=vec2((vMapUv.x-.153)/.036,(vMapUv.y-.142)/.044); if(r.x>0.&&r.x<1.&&r.y>0.&&r.y<1.){ vec4 nc=texture2D(uNum,(cell+vec2(.12+r.x*.76,.29+r.y*.66))*.25); dc=mix(dc,nc.rgb,nc.a);} }
-      // knitted jersey: rows of tiny holes that fade out before they can shimmer
-      vec2 kn=vMapUv*vec2(300.,330.); float fw=max(fwidth(kn.x),fwidth(kn.y)); kNear=(1.-smoothstep(.16,.55,fw))*(1.-isSkin)*(1.-isBoot); kn.x+=.5*step(.5,fract(kn.y*.5)); vec2 kf=fract(kn)-.5; float hole=smoothstep(.36,.16,length(kf*vec2(1.,1.25)));
-      dc*=1.-hole*.34*kNear; dc*=.94+.12*texture2D(uDet,vMapUv*3.).b; if(isSkin>.5){dc*=.90+.20*texture2D(uDet,vMapUv*9.).b;dc=mix(vec3(dot(dc,vec3(.3,.6,.1))),dc,.86)*1.05;}
-      gSkin=isSkin; gThin=mix(orm.b*.30*(1.-isBoot),orm.b*.42,isSkin); gTr=mix(vec3(.75),vec3(1.,.26,.12),isSkin); gAO=mix(1.,orm.r,.92);
       diffuseColor.rgb*=dc;`)
-     .replace('#include <roughnessmap_fragment>','float swt=texture2D(uDet,vMapUv*5.).b; float roughnessFactor=mix(mix(orm.g,mix(.60,.40,smoothstep(.35,.65,swt)),isSkin),.30+.25*swt,isBoot);'+WETSKIN.replace('const float wetHard=0.;','float wetHard=isBoot;'))
-     .replace('#include <normal_fragment_maps>',`vec3 mapN=texture2D(normalMap,vNormalMapUv).xyz*2.-1.; mapN.xy*=normalScale; mapN.xy+=kf*hole*1.5*kNear; mapN.xy+=(texture2D(uDet,vMapUv*22.).rg-.5)*mix(.10,.55,isSkin)*(1.-smoothstep(.0035,.016,fwidth(vMapUv.x)*4.)); normal=normalize(tbn*mapN);`)
-     .replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
-      { float fz=pow(1.-saturate(dot(normal,geometryViewDir)),3.); reflectedLight.indirectDiffuse+=(irradiance+iblIrradiance)*RECIPROCAL_PI*material.diffuseColor*fz*.55*(1.-isBoot)*(1.-isSkin); }`); });
+     .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(mix(roughness,.52,isSkin),.34,isBoot);'); };
+  m.customProgramCacheKey=()=>'body'; return m;
 }
-// skin keeps its real highlights (forehead, nose, lips), eyes shine, hair scatters instead of mirroring
+// hair scatters light instead of mirroring it: anything as dark as hair loses its plastic shine
+const matte=(a,b)=>s=>{ s.fragmentShader=s.fragmentShader.replace('#include <roughnessmap_fragment>',`float sk=smoothstep(${a.toFixed(3)},${b.toFixed(3)},dot(diffuseColor.rgb,vec3(.3,.59,.11))); float roughnessFactor=mix(.98,roughness,sk);`).replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.specularColor*=mix(.22,1.,sk); material.specularF90*=mix(.15,1.,sk);'); };
 const headMats={}, headTex={};
-// tn: the same face under another sun, darker or lighter skin, hair colour untouched
-function skinMaterial(k,tn){
-  const orm={value:texture(`h${k}_m.webp`,false)};
-  const a=new THREE.MeshStandardMaterial({map:texture(`h${k}.webp`),normalMap:texture(`h${k}_n.webp`,false),roughness:.56}); a.normalScale.set(1.1,1.1); a.defines.SKINL=''; a.defines.GAO='';
-  hook(a,tn?'headT':'head',s=>{ Object.assign(s.uniforms,{uOrm:orm,uRainK:GU.uRain,uEye:{value:new THREE.Vector2(...(k===28?[.189,.717]:[.262,.932]))}}); if(tn)s.uniforms.uTn={value:new THREE.Vector3(...tn)};
-    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D uOrm;uniform float uRainK;uniform vec2 uEye;vec3 orm;float sk=1.,eye=0.;'+(tn?'uniform vec3 uTn;':''))
-     .replace('#include <map_fragment>',`#include <map_fragment>
-      orm=texture2D(uOrm,vMapUv).rgb; ${tn?'{ float l=dot(diffuseColor.rgb,vec3(.3,.59,.11)); float k=smoothstep(.012,.05,l)*smoothstep(1.02,1.3,diffuseColor.r/max(diffuseColor.b,.001)); diffuseColor.rgb*=mix(vec3(1.),uTn,k); }':''} eye=1.-smoothstep(.066,.074,length(vMapUv-uEye)); sk=max(smoothstep(.013,.034,dot(diffuseColor.rgb,vec3(.3,.59,.11))),eye); gSkin=sk*(1.-eye); gThin=orm.b*.26*sk*(1.-eye); gAO=orm.r; diffuseColor.rgb*=mix(1.,.93+.14*texture2D(uDet,vMapUv*7.).b,gSkin);`)
-     .replace('#include <roughnessmap_fragment>',`float roughnessFactor=mix(.96,orm.g-.10*smoothstep(.42,.66,texture2D(uDet,vMapUv*6.).b)*gSkin,sk);`+WETSKIN.replace('.68','.92'))
-     .replace('#include <normal_fragment_maps>',`vec3 mapN=texture2D(normalMap,vNormalMapUv).xyz*2.-1.; mapN.xy*=normalScale; mapN.xy+=(texture2D(uDet,vMapUv*8.).rg-.5)*.42*gSkin*(1.-smoothstep(.0015,.0075,fwidth(vMapUv.x)*3.)); normal=normalize(tbn*mapN);`)
-     .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.specularColor*=mix(.22,1.,sk); material.specularF90*=mix(.15,1.,sk);')
-     .replace('#include <aomap_fragment>','#include <aomap_fragment>\nreflectedLight.directSpecular=min(reflectedLight.directSpecular*mix(1.,.08,eye),vec3(.75)); reflectedLight.directDiffuse*=mix(1.,.72,eye);'); }); // a wet eye glints, it does not glow
-  return a;
-}
 function headMaterials(k){
-  if(headMats[k])return headMats[k]; const h=man.heads[k],n0=pend.length,r=[skinMaterial(k)];
-  if(h.hair){const o=new THREE.MeshStandardMaterial({map:texture(`h${k}_o.webp`),roughness:.96,alphaTest:.38,side:THREE.DoubleSide});o.shadowSide=THREE.DoubleSide; o.defines.SKINL=''; hook(o,'hair',s=>{s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\ngThin=.35;gTr=vec3(1.3,1.,.75);').replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.specularColor*=.22; material.specularF90*=.15;')}); r.push(o)}
+  if(headMats[k])return headMats[k]; const h=man.heads[k],n0=pend.length;
+  const a=new THREE.MeshStandardMaterial({map:texture(`h${k}.webp`),normalMap:texture(`h${k}_n.webp`,false),roughness:.56}); a.onBeforeCompile=matte(.013,.034); a.customProgramCacheKey=()=>'head'; const r=[a];
+  if(h.hair){const o=new THREE.MeshStandardMaterial({map:texture(`h${k}_o.webp`),roughness:.96,alphaTest:.38,side:THREE.DoubleSide});o.shadowSide=THREE.DoubleSide;o.onBeforeCompile=matte(9,10);o.customProgramCacheKey=()=>'hair';r.push(o)}
   headTex[k]=pend.splice(n0); return headMats[k]=r;
 }
+// the same face under another sun: darker or lighter skin, hair colour untouched
+function tinted(ms,t){ const m=ms[0].clone(); m.onBeforeCompile=s=>{ matte(.013,.034)(s); s.uniforms.uTn={value:new THREE.Vector3(...t)}; s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform vec3 uTn;').replace('#include <map_fragment>','#include <map_fragment>\n{ float l=dot(diffuseColor.rgb,vec3(.3,.59,.11)); float k=smoothstep(.012,.05,l)*smoothstep(1.02,1.3,diffuseColor.r/max(diffuseColor.b,.001)); diffuseColor.rgb*=mix(vec3(1.),uTn,k); }'); }; m.customProgramCacheKey=()=>'headT'; return[m,...ms.slice(1)]; }
 const lum=c=>c[0]*.3+c[1]*.59+c[2]*.11;
 export class Human{
   constructor({kit=null,layout=1,head=0,cell=-1,atlas=null,boot=[1,1,1],scale=1,gloves=false,tint=null}){
     this.root=new THREE.Group(); this.root.scale.setScalar(scale); this.scale=scale; this.sk=new RigSkeleton(); this.sk.computeBoneTexture();
     const base=layout===2?[.68,.42,.31]:[.55,.30,.17], h=man.heads[head].skin.map((v,i)=>v*(tint?tint[i]:1)); // tint arms/legs to match the face
     this.u={uSkin:{value:new THREE.Color(...h.map((v,i)=>Math.min(2.1,v/base[i]*(layout===1?1.28:1.1))))},uBoot:{value:new THREE.Color(...boot)},uNum:{value:atlas||BLANK},uCell:{value:cell}};
-    this.body=layout===2?'body2':'body'; this.gloves=gloves; this.head=head; this.lod=-1; this.bm=bodyMaterial(kit,layout,this.u); this.hm=tint?[skinMaterial(head,tint),...headMaterials(head).slice(1)]:headMaterials(head);
+    this.body=layout===2?'body2':'body'; this.gloves=gloves; this.head=head; this.lod=-1; this.bm=bodyMaterial(kit,layout,this.u); this.hm=tint?tinted(headMaterials(head),tint):headMaterials(head);
     const mk=(g,m)=>{const s=new THREE.SkinnedMesh(g,m);s.bindMode='detached';s.bind(this.sk,new THREE.Matrix4());s.castShadow=true;s.receiveShadow=true;this.root.add(s);return s};
     this.mb=mk(geometry(this.body),this.bm); this.mh=mk(geometry('h'+head),this.hm); this.setLod(1); this.hand('relax','relax'); this.root.traverse(o=>o.matrixAutoUpdate=true);
   }
@@ -137,5 +113,5 @@ export class Human{
   hand(l,r){ this.hl=fingerPose(l); this.hr=fingerPose(r); this.hn=[l,r]; }
   apply(pose){ writeBones(this.sk,pose,this.hl,this.hr,true); }
   joint(i,v){ const M=this.sk.boneMatrices,o=i*16,r=REST[i]; v.set(M[o]*r[0]+M[o+4]*r[1]+M[o+8]*r[2]+M[o+12],M[o+1]*r[0]+M[o+5]*r[1]+M[o+9]*r[2]+M[o+13],M[o+2]*r[0]+M[o+6]*r[1]+M[o+10]*r[2]+M[o+14]); return v.applyMatrix4(this.root.matrixWorld); }
-  dispose(){ this.sk.prevT?.dispose(); this.onDispose?.(); this.sk.dispose(); this.bm.dispose(); if(this.hm!==headMats[this.head])this.hm[0].dispose(); }
+  dispose(){ this.sk.dispose(); this.bm.dispose(); if(this.hm!==headMats[this.head])this.hm[0].dispose(); }
 }

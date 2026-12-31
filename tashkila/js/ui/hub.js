@@ -1,12 +1,11 @@
 // The club: next match, line-up and plan, market, training and league.
-import { FORMS, BASE, fit } from '../sim/forms.js?v=b5eb79ff';
-import { ATT, POS, PS, LINE, STYLES, DIFF, value, wage, money, strong, KEYS, strength, kitFor, ready, club as clubOf } from '../club/data.js?v=b5eb79ff';
-import { TRAIN } from '../club/career.js?v=b5eb79ff';
-import { crestURL } from '../crest.js?v=b5eb79ff';
-import { portrait } from '../portrait.js?v=b5eb79ff';
-import { tacPanel } from './board.js?v=b5eb79ff';
-import { skyOf, moodName } from './modes.js?v=b5eb79ff';
-import { score, IC, esc, $, toast, modal, plural, dye } from './kit.js?v=b5eb79ff';
+import { FORMS, BASE, fit } from '../sim/forms.js?v=e93b1e39';
+import { ATT, POS, PS, LINE, STYLES, DIFF, value, wage, money, strong, KEYS, strength, kitFor, ready, club as clubOf } from '../club/data.js?v=e93b1e39';
+import { TRAIN } from '../club/career.js?v=e93b1e39';
+import { crestURL } from '../crest.js?v=e93b1e39';
+import { portrait } from '../portrait.js?v=e93b1e39';
+import { tacPanel } from './board.js?v=e93b1e39';
+import { score, IC, esc, $, toast, modal, plural, dye } from './kit.js?v=e93b1e39';
 
 const TABS = [['match', 'المباراة'], ['team', 'التشكيلة'], ['market', 'السوق'], ['train', 'التدريب'], ['league', 'الدوري']];
 const DIVN = d => d === 1 ? 'دوري الأضواء' : 'الدرجة الأولى'; const FC = { w: 'ف', d: 'ت', l: 'خ' };
@@ -30,7 +29,7 @@ export class Hub {
     const c = this.c, m = c.match; if (!m) { b.innerHTML = `<section class="panel"><h2>خلص الموسم</h2><p>شوف وين وصلت، وبعدها ابدأ الموسم الجديد.</p><p><button class="btn go" data-a="end">ملخص الموسم</button></p></section>`; return; } const o = c.opp, O = c.meta(o), S = STYLES[O.style], me = c.str('me'), op = c.str(o), T = c.table(), ro = T.findIndex(t => t.id === o), fm = i => T.find(t => t.id === i).form.slice(-5).map(f => `<i class="f-${f}">${FC[f]}</i>`).join('') || '<small>أول مباراة</small>'; const key = c.xiOf(o).slice(1).sort((x, y) => (y.ov + (LINE[y.pos] === 'a' ? 3 : 0)) - (x.ov + (LINE[x.pos] === 'a' ? 3 : 0)))[0]; const [H, A] = c.home ? [c.club, O] : [O, c.club]; const D = DIFF.find(d => d.k === c.diff); const miss = c.squad.filter(p => !ready(p));
     const cmp = (n, x, y) => `<div class="cm"><b class="num">${Math.round(x)}</b><span>${n}<u><i style="flex:${Math.max(1, x - 45)}"></i><i style="flex:${Math.max(1, y - 45)}"></i></u></span><b class="num">${Math.round(y)}</b></div>`;
     b.innerHTML = `<section class="next"><div class="vs2"><button data-cl="${H.id}"><img src="${crestURL(H.crest, 192)}" alt=""><b>${esc(H.n)}</b><span class="fm" dir="ltr">${fm(H.id)}</span></button><p><strong>${c.home ? 'على ملعبك' : 'خارج أرضك'}</strong><span>${esc(H.city)}</span></p><button data-cl="${A.id}"><img src="${crestURL(A.crest, 192)}" alt=""><b>${esc(A.n)}</b><span class="fm" dir="ltr">${fm(A.id)}</span></button></div>
-      <div class="acts"><button class="btn go big" data-a="play">العبها بنفسك</button><button class="btn big" data-a="coach">درّب من الدكة</button><button class="btn big" data-a="sim">احسب النتيجة</button></div><p class="df">الجو: ${moodName(skyOf(this.app.opt.mood, c.round + c.season * 5))}. الصعوبة: ${D.n}. تتغير من الإعدادات.</p></section>
+      <div class="acts"><button class="btn go big" data-a="play">العبها بنفسك</button><button class="btn big" data-a="coach">درّب من الدكة</button><button class="btn big" data-a="sim">احسب النتيجة</button></div><p class="df">الصعوبة: ${D.n}. تتغير من الإعدادات.</p></section>
       <section class="panel scout"><h2>تقرير عن ${O.n}</h2><div class="sr"><div><h3>${S.n}، ${S.tac.form.split('').join('-')}</h3><p>${S.see}.</p><h3>وش يضربهم</h3><p>${S.hurt}</p></div><div class="km">${`<img class="fc" data-p="${key.id}" data-c="${o}" alt="">`}<div><span>انتبه له</span><b>${esc(key.n)}</b><span>${POS[key.pos]}، ${strong(key)}</span></div>${ov(key.ov)}</div></div><div class="cms"><div class="cm hd"><b>${esc(c.club.n)}</b><span></span><b>${O.n}</b></div>${cmp('الهجوم', me.a, op.a + D.ov)}${cmp('الوسط', me.m, op.m + D.ov)}${cmp('الدفاع', me.d, op.d + D.ov)}</div><p class="note">${O.n} في المركز ${ro + 1}. ${styleTip(c, O)}</p></section>
       <section class="panel"><h2>هدف الموسم</h2><p class="tg"><b>${c.target.n}</b>${c.target.d}، والمكافأة ${money(c.target.prize)}. أنت الحين في المركز <b class="num">${c.rank}</b></p>${miss.length ? `<h3>غايبين عن المباراة</h3><ul class="ls">${miss.map(p => `<li><button data-pl="${p.id}">${face(p)}<b>${esc(p.n)}</b>${state(p)}</button></li>`).join('')}</ul>` : ''}${c.offers.length ? `<h3>عروض وصلتك</h3><ul class="ls">${c.offers.map(f => { const p = c.p(f.id); return p ? `<li><button data-of="${f.id}">${face(p)}<b>${esc(p.n)}</b><span>${clubOf(f.from).n} يعرض ${money(f.price)}</span></button></li>` : ''; }).join('')}</ul>` : ''}</section>
       <section class="panel"><h2>أخبار النادي</h2><ul class="nw">${c.news.slice(0, 7).map(n => `<li class="n-${n.k}">${esc(n.t)}</li>`).join('')}</ul></section>`;

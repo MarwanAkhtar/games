@@ -1,6 +1,6 @@
 // Keeper dives built for the exact spot being reached for (from the penalties game), plus getting up again.
-import { NB, POSE, B, V, STAND, keyClip, mirrorClip, sample, normalize, reach, fk } from '../rig.js?v=b5eb79ff';
-import { clamp } from '../gait.js?v=b5eb79ff';
+import { NB, POSE, B, V, STAND, keyClip, mirrorClip, sample, normalize, reach, fk } from '../rig.js?v=e93b1e39';
+import { clamp } from '../gait.js?v=e93b1e39';
 const RAD=Math.PI/180;
 const RDY={p:[0,.70,-.02],pr:[0,22,0],sp:[0,22,0],hd:[0,-26,0],lf:[.27,.1,.02,0,14,0],rf:[-.27,.1,.02,0,-14,0],lk:[.4,0,1],rk:[-.4,0,1],lh:[.38,-.34,.36],rh:[-.38,-.34,.36],le:[1,-.4,-.6],re:[-1,-.4,-.6]};
 const mid=(clip,t)=>{ const p=new Float32Array(POSE); sample(clip,t,p); normalize(p); const X=fk(p).X; return V.lerp(X[B.LHand],X[B.RHand],.5); };

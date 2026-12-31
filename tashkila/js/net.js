@@ -1,8 +1,7 @@
 // The goal being shot at: frame, stanchions and a real cloth net that the ball pushes around.
 import * as THREE from 'three';
-import { ANISO } from './people.js?v=b5eb79ff';
-import { hook } from './gfx.js?v=b5eb79ff';
-import { HW, BAR, PR, PX, DEPTH, NETH, R } from './flight.js?v=b5eb79ff';
+import { ANISO } from './people.js?v=e93b1e39';
+import { HW, BAR, PR, PX, DEPTH, NETH, R } from './flight.js?v=e93b1e39';
 
 function meshTexture(){ // knotted square mesh; mip levels keep the average coverage so it fades instead of flickering
   const c=document.createElement('canvas'); c.width=c.height=256; const x=c.getContext('2d'); x.clearRect(0,0,256,256); x.lineCap='round'; const line=(w,col)=>{x.strokeStyle=col;x.lineWidth=w;x.beginPath();for(const o of[0,128,256]){x.moveTo(o,-4);x.lineTo(o,260);x.moveTo(-4,o);x.lineTo(260,o)}x.stroke()}; line(4.6,'rgba(205,210,214,1)'); line(2.6,'#fff'); for(const a of[0,128,256])for(const b of[0,128,256]){x.fillStyle='#fff';x.beginPath();x.arc(a,b,4.4,0,7);x.fill()}
@@ -19,10 +18,8 @@ export class GoalNet{
     const n=nr+nb; sheet(nu,n,(u,t)=>{const k=Math.round(t*n);return k<=nr?[DEPTH*k/nr,top(DEPTH*k/nr),(u*2-1)*W]:[DEPTH,NETH*(1-(k-nr)/nb),(u*2-1)*W]},(u,t)=>{const k=Math.round(t*n);return[u*2*W,k<=nr?DEPTH*k/nr:DEPTH+NETH*(k-nr)/nb]});
     for(const s of[-1,1])sheet(nr,nb,(u,t)=>[DEPTH*u,top(DEPTH*u)*(1-t),s*W],(u,t,p)=>[p[0],p[1]]); void ns;
     this.n=P.length/3; this.p=new Float32Array(P); this.o=new Float32Array(P); this.rest=new Float32Array(P); this.pin=pin; this.soft=soft; this.con=new Float32Array(con); this.map=map; const m=map.length; this.geo=new THREE.BufferGeometry(); this.geo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(m*3),3)); this.geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2)); const nn=new Float32Array(m*3); for(let i=0;i<m;i++){nn[i*3]=-.5;nn[i*3+1]=.86} this.geo.setAttribute('normal',new THREE.BufferAttribute(nn,3)); this.geo.setIndex(idx);
-    const mat=new THREE.MeshStandardMaterial({map:meshTexture(),transparent:true,side:THREE.DoubleSide,roughness:1,depthWrite:false,envMapIntensity:.6}); mat.defines.SKINL=''; hook(mat,'goalnet',s=>{ s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>','vec3 normal=normalize(vNormal); vec3 nonPerturbedNormal=normal;').replace('#include <map_fragment>','diffuseColor=vec4(.93,.95,.97,texture2D(map,vMapUv,-.5).a); float nd=gl_FragCoord.z/gl_FragCoord.w; diffuseColor.a=clamp(diffuseColor.a*(1.+smoothstep(4.,17.,nd)*2.0),0.,1.)*opacity; gThin=.5; gTr=vec3(1.);'); });
-    this.mesh=new THREE.Mesh(this.geo,mat); this.mesh.frustumCulled=false; this.mesh.renderOrder=4; g.add(this.mesh);
-    // the cords also leave their distance behind, so depth of field keeps them sharp against a soft crowd
-    const dm=new THREE.MeshBasicMaterial({map:mat.map,side:THREE.DoubleSide,colorWrite:false,transparent:true}); hook(dm,'netdepth',s=>{ s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>','float nd=gl_FragCoord.z/gl_FragCoord.w; if(texture2D(map,vMapUv,-.5).a*(1.+smoothstep(4.,17.,nd)*2.0)<.40)discard;'); }); this.cords=new THREE.Mesh(this.geo,dm); this.cords.frustumCulled=false; this.cords.renderOrder=5; g.add(this.cords); for(let i=0;i<90;i++)this.sim(1/60,null); this.write(); }
+    const mat=new THREE.MeshStandardMaterial({map:meshTexture(),transparent:true,side:THREE.DoubleSide,roughness:1,depthWrite:false,envMapIntensity:.6}); mat.onBeforeCompile=s=>{ s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>','vec3 normal=normalize(vNormal); vec3 nonPerturbedNormal=normal;').replace('#include <map_fragment>','diffuseColor=vec4(.93,.95,.97,texture2D(map,vMapUv,-.5).a); float nd=gl_FragCoord.z/gl_FragCoord.w; diffuseColor.a=clamp(diffuseColor.a*(1.+smoothstep(4.,17.,nd)*2.0),0.,1.)*opacity;'); };
+    this.mesh=new THREE.Mesh(this.geo,mat); this.mesh.frustumCulled=false; this.mesh.renderOrder=4; g.add(this.mesh); for(let i=0;i<90;i++)this.sim(1/60,null); this.write(); }
   reset(){ this.still=0; }
   sim(dt,ball){ const p=this.p,o=this.o,pin=this.pin,rs=this.rest,C=this.con,h=dt/2; const bx=ball?ball.p[0]-PX:0,by=ball?ball.p[1]:0,bz=ball?ball.p[2]:0,near=ball&&bx>-.4&&bx<DEPTH+1.2&&Math.abs(bz)<HW+1&&by<BAR+.7; let e=0;
     for(let s=0;s<2;s++){ for(let i=0;i<this.n;i++){ if(pin[i])continue; const a=i*3; for(let k=0;k<3;k++){const v=(p[a+k]-o[a+k])*.982;o[a+k]=p[a+k];p[a+k]+=v-(k===1?9.8*h*h*.55:0);e+=v*v} const w=this.soft[i]; if(w)for(let k=0;k<3;k++)p[a+k]+=(rs[a+k]-p[a+k])*w; }

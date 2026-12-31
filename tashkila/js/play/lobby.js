@@ -1,11 +1,11 @@
 // The opening shot and the kit room: a few players of your club standing on the pitch, in whatever kit is chosen.
 import * as THREE from 'three';
-import { sample, normalize, POSE } from '../rig.js?v=b5eb79ff';
-import { clips } from '../moves.js?v=b5eb79ff';
-import { kitTexture } from '../kit.js?v=b5eb79ff';
-import { lerp } from '../sim/util.js?v=b5eb79ff';
-import { loadHeads, nameAtlas } from '../people.js?v=b5eb79ff';
-import { matchKits } from '../club/data.js?v=b5eb79ff';
+import { sample, normalize, POSE } from '../rig.js?v=e93b1e39';
+import { clips } from '../moves.js?v=e93b1e39';
+import { kitTexture } from '../kit.js?v=e93b1e39';
+import { lerp } from '../sim/util.js?v=e93b1e39';
+import { loadHeads, nameAtlas } from '../people.js?v=e93b1e39';
+import { matchKits } from '../club/data.js?v=e93b1e39';
 const SPOT = [[0, 0, .08, 'hips', 0], [1.05, -.75, -.22, 'idle', 1.3], [-1.05, -.7, .30, 'idle2', .7], [2.05, -1.7, -.34, 'hips', 2.2], [-2.1, -1.65, .42, 'idle', 3.1]];
 export class Lobby {
   constructor(app) { this.app = app; this.t = 0; this.B = []; this.z = 0; this.zoom = 0; }
@@ -17,7 +17,7 @@ export class Lobby {
   frame(dt) {
     this.t += dt; const s = this.app.show, t = this.t, v = this.app.view, port = v.cam.aspect < .9; for (const h of this.B) { sample(clips[h.c], t + h.t0, h.pose); normalize(h.pose); s.place(h, h.r); } s.ballM.position.set(.42, .11, .5); s.ballB.position.set(.42, .0068, .5); s.ballB.scale.set(.36, 1, .36);
     this.z += ((this.zoom ? 1 : 0) - this.z) * (1 - Math.exp(-dt * 3)); const z = this.z, a = Math.sin(t * .13) * .10, D = lerp(port ? 7.6 : 6.9, port ? 5.2 : 4.6, z), c = s.cam, ox = port ? 0 : lerp(2.35, 1.2, z), oy = port ? lerp(-.95, -.35, z) : 0; // the text sits on the right in Arabic, so the players stand to the left
-    c.p.set(Math.sin(a) * D + ox * .6, lerp(1.25, 1.2, z), Math.cos(a) * D); c.l.set(ox, 1.18 + oy, 0); c.fov = port ? 44 : 30; const cam = v.cam; cam.position.copy(c.p); cam.lookAt(c.l); if (cam.fov !== c.fov) { cam.fov = c.fov; cam.updateProjectionMatrix(); } const f = s.v.set(0, 0, 0); this.app.stadium.focus(f, 7); this.app.stadium.update(t, cam, f); this.app.stadium.excite(.22, .1); s.air(dt); for (const h of this.B) h.setLod(v.q.low && h.r.z < -1 ? 1 : 0); v.fx.dof = .5; v.fx.focus = D - .1;
+    c.p.set(Math.sin(a) * D + ox * .6, lerp(1.25, 1.2, z), Math.cos(a) * D); c.l.set(ox, 1.18 + oy, 0); c.fov = port ? 44 : 30; const cam = v.cam; cam.position.copy(c.p); cam.lookAt(c.l); if (cam.fov !== c.fov) { cam.fov = c.fov; cam.updateProjectionMatrix(); } const f = s.v.set(0, 0, 0); this.app.stadium.focus(f, 7); this.app.stadium.update(t, cam, f); this.app.stadium.excite(.22, .1); for (const h of this.B) h.setLod(v.q.low && h.r.z < -1 ? 1 : 0); v.fx.dof = .5; v.fx.focus = D - .1;
   }
 }
 void THREE;
