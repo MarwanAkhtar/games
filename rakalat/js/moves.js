@@ -1,5 +1,5 @@
 // Motion library: captured human motion (CMU mocap + Rocketbox) plus hand-keyed football actions.
-import { NB, POSE, B, keyClip, mirrorClip, fk, STAND, V, sample, normalize } from './rig.js';
+import { NB, POSE, B, keyClip, mirrorClip, fk, STAND, V, sample, normalize } from './rig.js?v=c748479e';
 // binary data travels as base64 inside a json array
 export const packed=u=>fetch(u).then(r=>r.json()).then(([s])=>{const t=atob(s),b=new Uint8Array(t.length);for(let i=0;i<t.length;i++)b[i]=t.charCodeAt(i);return b.buffer});
 export const clips = {}; let ready;

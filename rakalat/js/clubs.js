@@ -1,5 +1,5 @@
 // Clubs, players and keepers. Every name and sponsor is invented.
-import { rng } from './gait.js';
+import { rng } from './gait.js?v=c748479e';
 const NUM=[1,2,4,5,3,6,8,10,7,9,11], BOOT=[[1,1,1],[.25,.25,.27],[1,.35,.2],[1,1,1],[.95,1,.3],[1,1,1],[.3,.55,1],[1,1,1],[.2,.2,.22],[1,.5,.65],[1,1,1]], SC=[1.03,1,1.02,1.03,.99,1,.985,.98,.985,1.01,.98];
 const club=(id,name,gk,ink,edge,c,lv,names,heads)=>{ const r=rng(id.length*977+names.length*31+lv*7); return{id,name,kit:id,gk,ink,edge,c,lv,players:names.split(' ').map((n,i)=>{ const foot=r()<.24?-1:1,fav=r(); // where each player likes to put penalties, as weights left/middle/right seen from the spot
   const w=fav<.46?[.58,.12,.30]:fav<.82?[.28,.12,.60]:[.34,.34,.32]; return{name:n,num:NUM[i],head:heads[i],scale:SC[i],boot:BOOT[(i*3+names.length)%11],foot,w:foot<0?[w[2],w[1],w[0]]:w,high:.2+r()*.45,pow:.42+r()*.28,honest:.62+r()*.25}; })}; };
