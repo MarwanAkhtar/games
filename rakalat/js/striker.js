@@ -1,9 +1,9 @@
 // The penalty taker: waits, runs up, strikes the ball (captured motion with real foot locking) and reacts.
 // Everything is worked out for a right-footed taker; a left-footed one is the mirror image.
-import { POSE, sample, blend, blendUpper, normalize, reach, mirror, fk } from './rig.js?v=c748479e';
-import { clips } from './moves.js?v=c748479e';
-import { locoPose, stride, Mover, lookAt, toLocal, sm, clamp } from './gait.js?v=c748479e';
-import { SPOT } from './flight.js?v=c748479e';
+import { POSE, sample, blend, blendUpper, normalize, reach, mirror, fk } from './rig.js';
+import { clips } from './moves.js';
+import { locoPose, stride, Mover, lookAt, toLocal, sm, clamp } from './gait.js';
+import { SPOT } from './flight.js';
 
 // t0: where the run blends into the clip, hit: strike, ball: where the ball sits in body space at the strike, st: which foot is planted when
 const KICK={

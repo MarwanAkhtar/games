@@ -1,8 +1,8 @@
 // The goalkeeper's body: stance on the line, dives built for the exact spot being reached for, contact with the ball, getting up.
-import { NB, POSE, B, V, STAND, keyClip, mirrorClip, sample, blend, blendUpper, normalize, reach, fk } from './rig.js?v=c748479e';
-import { clips } from './moves.js?v=c748479e';
-import { Mover, lookAt, toWorld, toLocal, sm, clamp } from './gait.js?v=c748479e';
-import { GX, R } from './flight.js?v=c748479e';
+import { NB, POSE, B, V, STAND, keyClip, mirrorClip, sample, blend, blendUpper, normalize, reach, fk } from './rig.js';
+import { clips } from './moves.js';
+import { Mover, lookAt, toWorld, toLocal, sm, clamp } from './gait.js';
+import { GX, R } from './flight.js';
 
 export const LINE=GX-.28, YAW=-Math.PI/2, RAD=Math.PI/180; // stands on the line facing the taker; body left is world +z
 const RDY={p:[0,.70,-.02],pr:[0,22,0],sp:[0,22,0],hd:[0,-26,0],lf:[.27,.1,.02,0,14,0],rf:[-.27,.1,.02,0,-14,0],lk:[.4,0,1],rk:[-.4,0,1],lh:[.38,-.34,.36],rh:[-.38,-.34,.36],le:[1,-.4,-.6],re:[-1,-.4,-.6]};

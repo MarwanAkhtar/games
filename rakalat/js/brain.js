@@ -1,6 +1,6 @@
 // The keeper's memory. Eight small predictors each guess where the next penalty goes; whichever has been
 // right lately gets the loudest voice (multiplicative weights with a fixed share). No tricks: it never sees the aim.
-import { clamp, sm } from './flight.js?v=c748479e';
+import { clamp, sm } from './flight.js';
 export const COL=z=>z<-1.12?0:z>1.12?2:1, ROW=y=>y>1.18?1:0, ZONE=(z,y)=>COL(z)+3*ROW(y);
 const PRIOR=[.25,.09,.22,.17,.08,.19]; const PEN=[2.6];
 const norm=a=>{const s=a.reduce((x,y)=>x+y,0);return a.map(v=>v/s)};
