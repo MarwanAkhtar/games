@@ -1,7 +1,7 @@
 // The match itself: ball, bodies, rules and brains. Sixty steps a second, no drawing. Positions in metres,
 // x along the pitch, z across it, y up. A team with dir = 1 attacks towards +x. "a" coordinates are seen from the attacking team.
-import { PX, PZ, BR, HW, BAR, PR, DEPTH, DT, TAU, clamp, lerp, sm, hyp, angd, logit, rng, fly, rollV, rollT, rollDist, loft, aimAt, openXg } from './util.js';
-import { FORMS, DEFTAC, fit, BASE } from './forms.js';
+import { PX, PZ, BR, HW, BAR, PR, DEPTH, DT, TAU, clamp, lerp, sm, hyp, angd, logit, rng, fly, rollV, rollT, rollDist, loft, aimAt, openXg } from './util.js?v=b5eb79ff';
+import { FORMS, DEFTAC, fit, BASE } from './forms.js?v=b5eb79ff';
 
 const A = v => clamp((v - 35) / 60, 0, 1.08); // rating 35..95 to 0..1
 const isDef = r => /B$/.test(r), isAtt = r => /^(ST|LW|RW|AM|LM|RM)$/.test(r);

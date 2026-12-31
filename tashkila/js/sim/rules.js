@@ -1,7 +1,7 @@
 // Rules, restarts, set pieces, substitutions and the person at the controls.
-import { PX, PZ, BR, HW, BAR, DT, clamp, lerp, sm, hyp, angd, rollV, rollT, loft, openXg } from './util.js';
-import { Match } from './engine.js';
-import { FORMS } from './forms.js';
+import { PX, PZ, BR, HW, BAR, DT, clamp, lerp, sm, hyp, angd, rollV, rollT, loft, openXg } from './util.js?v=b5eb79ff';
+import { Match } from './engine.js?v=b5eb79ff';
+import { FORMS } from './forms.js?v=b5eb79ff';
 
 const fwd = r => /^(ST|LW|RW)$/.test(r), isDef = r => /B$/.test(r);
 const R = {
@@ -32,7 +32,9 @@ const R = {
   setPhase(dt) {
     const ph = this.ph, b = this.b; ph.t += dt;
     if (ph.k === 'goal') { this.celebrate(ph, dt); if (!this.o.show && ph.t > 3) this.afterGoal(); return; }
-    if (ph.k === 'half') { if (!this.o.show && ph.t > .5) this.secondHalf(); for (const p of this.P) this.go(p, p.x * .9, -PZ, 1.5); return; } if (ph.k !== 'set') { for (const p of this.P) this.go(p, p.x, p.z, 0); return; }
+    if (ph.k === 'half') { if (!this.o.show && ph.t > .5) this.secondHalf(); for (const p of this.P) this.go(p, p.x * .9, -PZ, 1.5); return; } if (ph.k === 'end' && ph.win !== undefined) { // the cup is won: everyone runs to the hero, the others drop where they stand
+      const h = ph.hero; for (const p of this.P) { if (p.out) continue; if (p.t !== ph.win) { this.go(p, p.x, p.z, ph.t < .8 ? 1 : 0); if (ph.t > .3 && !p.act && p.k % 3 !== 0) p.act = { k: 'sad', t: 0, T: 6 }; continue; } if (p === h) { this.go(p, h.x, h.z, 0); if (!p.act) p.act = { k: 'joy', t: 0, T: 3 }; continue; } const a = p.k * 2.4, R = 1.7 + p.k % 3 * .55; this.go(p, h.x + Math.cos(a) * R, h.z + Math.sin(a) * R, 6.4); if (!p.act && (hyp(p.x - h.x, p.z - h.z) < 3.6 || ph.t > 2.4)) p.act = { k: 'joy', t: 0, T: 3 }; } return;
+    } if (ph.k !== 'set') { for (const p of this.P) this.go(p, p.x, p.z, 0); return; }
     const T = ph.T, D = this.opp(T), k = ph.taker, s = T.dir, ty = ph.type;
     if (!ph.placed && ph.t > ph.wait) { ph.placed = true; b.still = true; b.inNet = false; Object.assign(b, { x: ph.x, y: ty === 'throw' ? BR : BR, z: ph.z, vx: 0, vy: 0, vz: 0, wx: 0, wy: 0, wz: 0, last: null }); this.dirty = true; const kd = hyp(k.x - ph.x, k.z - ph.z); if (this.o.show && kd > 13 && k.k) { const u = 9 / kd; k.x = ph.x + (k.x - ph.x) * u; k.z = clamp(ph.z + (k.z - ph.z) * u, -PZ - 2, PZ + 2); } } // no long walks to the ball
     // stations

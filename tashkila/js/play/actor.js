@@ -1,8 +1,8 @@
 // Turns one line of tape into a living body: which captured motion plays, how it blends with running, where the foot meets the ball.
-import { NB, POSE, B, V, STAND, keyClip, mirrorClip, sample, blend, blendUpper, normalize, reach, fk, Q, getQ } from '../rig.js';
-import { clips } from '../moves.js';
-import { locoPose, lookAt, toLocal, toWorld, sm, clamp } from '../gait.js';
-import { diveClip, UPC, ground } from './dives.js';
+import { NB, POSE, B, V, STAND, keyClip, mirrorClip, sample, blend, blendUpper, normalize, reach, fk, Q, getQ } from '../rig.js?v=b5eb79ff';
+import { clips } from '../moves.js?v=b5eb79ff';
+import { locoPose, lookAt, toLocal, toWorld, sm, clamp } from '../gait.js?v=b5eb79ff';
+import { diveClip, UPC, ground } from './dives.js?v=b5eb79ff';
 
 const HIT = { kick: .835, kick2: .750, kick3: .785, pass: .925 };
 let built = false;

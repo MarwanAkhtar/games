@@ -21,6 +21,9 @@ The data used in this project was obtained from mocap.cs.cmu.edu. The database w
 == Whistle recording ==
 "Referee whistle blow, gymnasium" by SpliceSound, CC0, from Wikimedia Commons.
 
+== Skies ==
+HDRI skies from Poly Haven (CC0), https://polyhaven.com
+
 == three.js ==
 
 The MIT License

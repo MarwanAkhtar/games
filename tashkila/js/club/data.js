@@ -1,6 +1,6 @@
 // Clubs, players, prices, styles and difficulty. Every club, player and sponsor is invented.
-import { FORMS, BASE, fit } from '../sim/forms.js';
-import { rng, clamp } from '../sim/util.js';
+import { FORMS, BASE, fit } from '../sim/forms.js?v=b5eb79ff';
+import { rng, clamp } from '../sim/util.js?v=b5eb79ff';
 
 export const POS = { GK: 'حارس', CB: 'قلب دفاع', LB: 'ظهير أيسر', RB: 'ظهير أيمن', DM: 'محور', CM: 'وسط', AM: 'صانع ألعاب', LW: 'جناح أيسر', RW: 'جناح أيمن', ST: 'مهاجم' };
 export const PS = { GK: 'حارس', CB: 'دفاع', LB: 'ظ.يسار', RB: 'ظ.يمين', DM: 'محور', CM: 'وسط', AM: 'صانع', LW: 'ج.يسار', RW: 'ج.يمين', ST: 'مهاجم' };

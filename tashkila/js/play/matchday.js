@@ -1,14 +1,15 @@
 // One match from the walk-out to the last whistle: score strip, radar, captions, controls, half time and the final report.
-import { Match } from '../sim/rules.js'; import '../sim/ai.js';
-import { FORMS } from '../sim/forms.js';
-import { PX, PZ, clamp, lerp } from '../sim/util.js';
-import { crestURL } from '../crest.js';
-import { LEDS, matchKits, kitFor, strength } from '../club/data.js';
-import { portrait } from '../portrait.js';
-import { loadHeads } from '../people.js';
-import { trimKits } from '../kit.js';
-import { score, IC, esc, $, pct, plural } from '../ui/kit.js';
-import { tacPanel } from '../ui/board.js';
+import { Match } from '../sim/rules.js?v=b5eb79ff'; import '../sim/ai.js';
+import { FORMS } from '../sim/forms.js?v=b5eb79ff';
+import { PX, PZ, clamp, lerp } from '../sim/util.js?v=b5eb79ff';
+import { crestURL } from '../crest.js?v=b5eb79ff';
+import { LEDS, matchKits, kitFor, strength } from '../club/data.js?v=b5eb79ff';
+import { portrait } from '../portrait.js?v=b5eb79ff';
+import { loadHeads } from '../people.js?v=b5eb79ff';
+import { trimKits } from '../kit.js?v=b5eb79ff';
+import { skyReady } from '../stadium.js?v=b5eb79ff';
+import { score, IC, esc, $, pct, plural } from '../ui/kit.js?v=b5eb79ff';
+import { tacPanel } from '../ui/board.js?v=b5eb79ff';
 
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const SAY = {
@@ -18,9 +19,9 @@ export class MatchDay {
   constructor(app) { Object.assign(this, { app, view: app.view, st: app.stadium, snd: app.sound, show: app.show, inp: app.input }); }
   // spec: {home, away (sides), user: 0|1|null, play: bool, half, mood, title, golden, diff}
   async run(spec) {
-    this.spec = spec; const { home, away } = spec, K = this.K = matchKits(kitFor(home.meta), kitFor(away.meta)); this.user = spec.user; this.play = spec.play; const mark = p => { const c = p.p; return c; }; const heads = [...home.people, ...away.people].map(p => p.look.h); await loadHeads([...heads, 5, 8, 21]); trimKits(12);
-    this.st.setMood(spec.mood || 'night', this.view.r); this.app.mood = spec.mood || 'night'; const cl = [this.col(K.h), this.col(K.a, this.col(K.h))]; this.cl = cl; this.show.cast([{ kit: K.h, gkKit: K.hg, players: home.people, mark: '#ffffff' }, { kit: K.a, gkKit: K.ag, players: away.people, mark: '#ffffff' }], K.ref); void mark; const L = LEDS.slice(); this.st.ledDraw(L.map(l => l[0]), L.map(l => [l[1], l[2]])); this.cr = [home, away].map(s => Object.assign(new Image(), { src: crestURL(s.meta.crest, 160), onload: () => this.big() }));
-    this.m = new Match({ seed: (Math.random() * 1e9) | 0, half: spec.half || 180, user: this.play ? this.user : null, show: true, teams: [home, away] }); this.m.golden = spec.golden; if (this.user !== null) this.m.T[this.user].manual = true; this.tired = new Set(); this.done = null; this.hud(); this.show.begin(this.m, { on: e => this.on(e) }); this.show.camKind = this.app.opt.cam || 'tv'; this.sp = 1; this.inp.on = true; this.inp.q.length = 0; this.capT = 0; this.freezeT = 0; this.res = new Promise(r => this.end = r); this.app.mode = 'match'; this.snd?.level('amb', .4); this.intro(); return this.res;
+    this.spec = spec; const { home, away } = spec, K = this.K = matchKits(kitFor(home.meta), kitFor(away.meta)); this.user = spec.user; this.play = spec.play; const mark = p => { const c = p.p; return c; }; const heads = [...home.people, ...away.people].map(p => p.look.h); await Promise.all([loadHeads([...heads, 5, 8, 21]), skyReady(spec.mood || 'night')]); trimKits(12);
+    this.st.setMood(spec.mood || 'night', this.view.r); this.app.mood = spec.mood || 'night'; const cl = [this.col(K.h), this.col(K.a, this.col(K.h))]; this.cl = cl; this.show.fx.teams(cl[0], cl[1]); this.show.cast([{ kit: K.h, gkKit: K.hg, players: home.people, mark: '#ffffff' }, { kit: K.a, gkKit: K.ag, players: away.people, mark: '#ffffff' }], K.ref); void mark; const L = LEDS.slice(); this.st.ledDraw(L.map(l => l[0]), L.map(l => [l[1], l[2]])); this.cr = [home, away].map(s => Object.assign(new Image(), { src: crestURL(s.meta.crest, 160), onload: () => this.big() }));
+    this.m = new Match({ seed: (Math.random() * 1e9) | 0, half: spec.half || 180, user: this.play ? this.user : null, show: true, teams: [home, away] }); this.m.golden = spec.golden; if (this.user !== null) this.m.T[this.user].manual = true; this.tired = new Set(); this.done = null; this.partied = false; this.hud(); this.show.begin(this.m, { on: e => this.on(e) }); this.show.camKind = this.app.opt.cam || 'tv'; this.sp = 1; this.inp.on = true; this.inp.q.length = 0; this.capT = 0; this.freezeT = 0; this.res = new Promise(r => this.end = r); this.app.mode = 'match'; this.snd?.level('amb', .4); this.intro(); return this.res;
   }
   col(k, not) { const L = [k.p, k.s, k.t].filter(Boolean); if (not) { const d = (a, b) => { const f = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), x = f(a), y = f(b); return Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]); }; return L.find(c => d(c, not) > 90) || L[0]; } return L[0]; }
   // the big screens behind the goals
@@ -87,9 +88,14 @@ export class MatchDay {
   result(quit) { const m = this.m, by = {}; if (this.user !== null) { const T = m.T[this.user]; for (const p of [...T.p, ...(T.used || [])]) by[p.id] = { rate: Math.round(clamp(p.rate + (m.score[this.user] - m.score[1 - this.user]) * .25, 3.5, 10) * 10) / 10, en: p.en * 100, yel: p.yel && !p.redc ? 1 : 0, red: p.redc || 0, g: p.goals, as: p.asst }; } const g = quit ? (this.user ? [Math.max(3, m.score[0]), m.score[1]] : [m.score[0], Math.max(3, m.score[1])]) : m.score.slice(); return { g, ev: m.goals.map(x => ({ t: x.t, min: x.min, p: x.p?.id, by: x.by?.id ?? null, og: x.og, pen: x.pen })), by, stat: m.stat, quit, golden: m.winner }; }
   quit() { this.close(this.result(true)); }
   finish() {
-    if (this.done) return; const m = this.m, u = this.user; if (m.golden && m.score[0] === m.score[1] && m.period < 3) { m.startExtra(); this.cap('وقت إضافي: أول هدف ينهي المباراة', 5); return; } this.done = true; const w = u === null ? 0 : Math.sign(m.score[u] - m.score[1 - u]); const all = m.P.filter(p => u === null || p.t === u).concat(u === null ? [] : m.T[u].used || []), R = this.result(), star = all.slice().sort((a, b) => (R.by[b.id]?.rate ?? b.rate) - (R.by[a.id]?.rate ?? a.rate))[0], sd = this.spec[star.t ? 'away' : 'home'], P = sd.people.find(q => q.id === star.id);
+    if (this.done) return; const m = this.m, u = this.user; if (m.golden && m.score[0] === m.score[1] && m.period < 3) { m.startExtra(); this.cap('وقت إضافي: أول هدف ينهي المباراة', 5); return; } if (this.spec.final && u !== null && m.score[u] > m.score[1 - u] && !this.partied) return this.champions(); this.done = true; const w = u === null ? 0 : Math.sign(m.score[u] - m.score[1 - u]); const all = m.P.filter(p => u === null || p.t === u).concat(u === null ? [] : m.T[u].used || []), R = this.result(), star = all.slice().sort((a, b) => (R.by[b.id]?.rate ?? b.rate) - (R.by[a.id]?.rate ?? a.rate))[0], sd = this.spec[star.t ? 'away' : 'home'], P = sd.people.find(q => q.id === star.id);
     if (w > 0) { this.snd?.play('cheer', .9); this.show.crowd[u] = 1; } const d = this.dialog(`<header><h2>${u === null ? 'نهاية المباراة' : w > 0 ? 'فزت بالمباراة' : w < 0 ? 'خسرت المباراة' : 'تعادل'}</h2></header>${this.scoreline()}<div class="pz end"><div><div class="star"><img alt=""><div><span>${u === null ? 'أفضل لاعب' : 'أفضل لاعب عندك'}</span><b>${esc(P.src?.n || P.short)}</b><em class="num">${(R.by[star.id]?.rate ?? star.rate).toFixed(1)}</em></div></div>${u === null ? '' : `<ul class="rts">${all.filter(p => p !== star).sort((a, b) => R.by[b.id].rate - R.by[a.id].rate).map(p => `<li><b>${esc(p.s.name)}</b>${p.goals ? `<span>${plural(p.goals, 'هدف', 'هدفين', 'أهداف')}</span>` : p.asst ? '<span>صناعة</span>' : ''}<em class="num ${R.by[p.id].rate < 5.6 ? 'lo' : R.by[p.id].rate > 6.9 ? 'hi' : ''}">${R.by[p.id].rate.toFixed(1)}</em></li>`).join('')}</ul>`}</div><div class="side">${this.stats()}</div></div><footer><button class="btn go" data-r="go">${this.spec.next || 'كمّل'}</button></footer>`, 'wide'); portrait(d.querySelector('.star img'), P.look, P.gk ? this.K[star.t ? 'ag' : 'hg'] : this.K[star.t ? 'a' : 'h']); d.addEventListener('click', e => { if (e.target.closest('[data-r=go]')) this.close(R); });
   }
-  close(r) { this.inp.on = false; removeEventListener('keydown', this.kf); this.el.remove(); this.dlg = null; this.show.mode = 'idle'; this.show.clear(); this.show.m = null; this.app.mode = 'ui'; this.view.fx.dof = 0; this.snd?.duck(1); this.snd?.level('amb', .16); this.snd?.level('chant', 0); this.m = null; this.end(r); }
+  // the cup is won: paper from the roof, flares, and the players who won it
+  champions() {
+    this.partied = true; const s = this.show, m = this.m, u = this.user, g = m.goals.filter(x => x.t === u && !x.og && x.p && !x.p.out).at(-1)?.p, L = m.P.filter(p => p.t === u && p.k && !p.out), a = g || L.at(-1), b = L.filter(p => p !== a).sort((p, q) => Math.hypot(p.x - a.x, p.z - a.z) - Math.hypot(q.x - a.x, q.z - a.z))[0]; m.ph = { k: 'end', t: 0, win: u, hero: a }; m.hold = false; s.fx.party(1); s.fx.flare(12, !!u); s.crowd[u] = 1; this.snd?.play('cheer', 1); this.snd?.level('chant', .5); this.skip(true); this.title(`<div class="champ"><strong>${esc(this.spec[u ? 'away' : 'home'].meta.n)}</strong><span>بطل الكأس</span></div>`);
+    s.startCine([{ k_: 'close', who: a.i, ang: .4, D: 7.4, h: 1.6, T: 3.6 }, { k_: 'close', who: b.i, ang: -.5, D: 5.4, h: 1.2, T: 2.8 }], () => { this.title(''); this.skip(false); this.finish(); });
+  }
+  close(r) { this.inp.on = false; removeEventListener('keydown', this.kf); this.el.remove(); this.dlg = null; this.show.mode = 'idle'; this.show.clear(); this.show.m = null; this.app.mode = 'ui'; this.view.fx.dof = 0; this.snd?.duck(1); this.snd?.level('amb', .16); this.snd?.level('chant', 0); this.snd?.rain(0); this.show.fx.party(0); this.m = null; this.end(r); }
 }
 void strength; void FORMS; void $;
